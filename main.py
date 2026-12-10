@@ -50,10 +50,20 @@ class Booking:
         self.ticket_details = ticket_details
         self.status = status
         
-        def show_details(self):
-            print(
+    def show_details(self):
+        print(
             self.booking_id, "|", self.customer, "|", self.email,
             "| Status:", self.status
         )
        
         self.ticket_details.show_details()
+        
+        
+    def to_record(self):
+        return (
+            self.booking_id + "|" + self.customer + "|" + self.email + "|" +
+            self.ticket_details.event_id + "|" + str(self.ticket_details.quantity) +
+            "|" + str(self.ticket_details.total) + "|" + self.status
+        )
+        
+        

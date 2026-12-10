@@ -12,3 +12,18 @@ class Event:
             self.price = float(price)
             self.available = int(available)
             
+            def show_details(self):
+                print(
+                self.event_id, "|", self.name, "|", self.date, "|", self.venue,
+                "|", self.category, "| Rs.", format(self.price, ".2f"),
+                "| Tickets available:", self.available
+                )
+                
+            def to_record(self):
+                return (
+                self.event_id + "|" + self.name + "|" + self.date + "|" +
+                self.venue + "|" + self.category + "|" + str(self.price) +
+                "|" + str(self.available)
+                )
+                
+            

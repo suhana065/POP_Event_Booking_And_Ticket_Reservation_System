@@ -27,7 +27,6 @@ class Event:
                 )
                 
 class TicketDetails:
-    """Ticket details belong to a booking (composition example)."""
 
     def __init__(self, event_id, quantity, total):
         self.event_id = event_id
@@ -40,3 +39,13 @@ class TicketDetails:
             "| Tickets:", self.quantity,
             "| Total: Rs.", format(self.total, ".2f")
         )
+
+class Booking:
+    """Stores one booking and owns its ticketdetails object."""
+
+    def __init__(self, booking_id, customer, email, ticket_details, status="Confirmed"):
+        self.booking_id = booking_id
+        self.customer = customer
+        self.email = email
+        self.ticket_details = ticket_details
+        self.status = status

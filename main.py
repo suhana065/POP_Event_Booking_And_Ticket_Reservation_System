@@ -26,4 +26,10 @@ class Event:
                 "|" + str(self.available)
                 )
                 
-            
+class TicketDetails:
+    """Ticket details belong to a booking (composition example)."""
+
+    def __init__(self, event_id, quantity, total):
+        self.event_id = event_id
+        self.quantity = int(quantity)
+        self.total = float(total)

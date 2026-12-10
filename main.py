@@ -66,4 +66,6 @@ class Booking:
             "|" + str(self.ticket_details.total) + "|" + self.status
         )
         
+class EventBookingSystem:
+    """manages events, bookings, administrators and saving data to text files."""
         

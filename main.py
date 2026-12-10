@@ -33,3 +33,10 @@ class TicketDetails:
         self.event_id = event_id
         self.quantity = int(quantity)
         self.total = float(total)
+    
+        def show_details(self):
+            print(
+            "Event:", self.event_id,
+            "| Tickets:", self.quantity,
+            "| Total: Rs.", format(self.total, ".2f")
+        )

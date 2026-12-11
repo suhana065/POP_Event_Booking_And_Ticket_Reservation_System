@@ -69,3 +69,11 @@ class Booking:
 class EventBookingSystem:
     """manages events, bookings, administrators and saving data to text files."""
         
+    def __init__(self):
+        self.events = []      
+        self.bookings = []     
+        self.event_dictionary = {} 
+        self.categories = set()     
+        self.load_events()
+        self.load_bookings()
+        self.load_admins()

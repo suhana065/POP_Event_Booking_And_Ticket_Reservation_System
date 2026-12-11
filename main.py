@@ -137,5 +137,9 @@ class EventBookingSystem:
             self.event_dictionary[event.event_id] = event
             self.categories.add(event.category)    
     
-                   
+    def save_events(self):
+        lines = []
+        for event in self.events:
+            lines.append(event.to_record())
+        return self.write_lines(EVENTS_FILE, lines)
     

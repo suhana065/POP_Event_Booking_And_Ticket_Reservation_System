@@ -143,3 +143,9 @@ class EventBookingSystem:
             lines.append(event.to_record())
         return self.write_lines(EVENTS_FILE, lines)
     
+    def save_bookings(self):
+        lines = []
+        for booking in self.bookings:
+            lines.append(booking.to_record())
+        return self.write_lines(BOOKINGS_FILE, lines)
+    

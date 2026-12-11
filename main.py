@@ -77,3 +77,18 @@ class EventBookingSystem:
         self.load_events()
         self.load_bookings()
         self.load_admins()
+        
+        
+    def read_lines(self, filename):
+        lines = []
+        try:
+            file = open(filename, "r", encoding="utf-8")
+            lines = file.readlines()
+            file.close()
+        except FileNotFoundError:
+            # Create the file if it does not exist yet.
+            file = open(filename, "w", encoding="utf-8")
+            file.close()
+        except OSError as error:
+            print("Could not read", filename, ":", error)
+        return lines

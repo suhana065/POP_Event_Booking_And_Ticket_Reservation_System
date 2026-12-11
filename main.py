@@ -115,3 +115,15 @@ class EventBookingSystem:
             except ValueError:
                 print("Skipping an invalid event record.")
         self.refresh_data()
+        
+    def load_bookings(self):
+        self.bookings = []
+        for line in self.read_lines(BOOKINGS_FILE):
+            parts = line.strip().split("|")
+            try:
+                if len(parts) == 7:
+                    ticket = TicketDetails(parts[3], parts[4], parts[5])
+                    booking = Booking(parts[0], parts[1], parts[2], ticket, parts[6])
+                    self.bookings.append(booking)
+            except ValueError:
+                print("Skipping an invalid booking record.")

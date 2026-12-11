@@ -102,3 +102,16 @@ class EventBookingSystem:
         except OSError as error:
             print("Could not save", filename, ":", error)
             return False
+        
+    def load_events(self):
+        self.events = []
+        for line in self.read_lines(EVENTS_FILE):
+            parts = line.strip().split("|")
+            try:
+                if len(parts) == 7:
+                    event = Event(parts[0], parts[1], parts[2], parts[3],
+                                  parts[4], parts[5], parts[6])
+                    self.events.append(event)
+            except ValueError:
+                print("Skipping an invalid event record.")
+        self.refresh_data()

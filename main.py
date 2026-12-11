@@ -129,5 +129,13 @@ class EventBookingSystem:
                 print("Skipping an invalid booking record.")
     def load_admins(self):
         self.read_lines(ADMINS_FILE)
-        # CHeck admin records directly from admins.txt during login time.           
+        # CHeck admin records directly from admins.txt during login time.
+    def refresh_data(self):
+        self.event_dictionary = {}
+        self.categories = set()
+        for event in self.events:
+            self.event_dictionary[event.event_id] = event
+            self.categories.add(event.category)    
+    
+                   
     

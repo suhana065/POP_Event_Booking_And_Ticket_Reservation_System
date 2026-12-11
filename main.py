@@ -149,3 +149,13 @@ class EventBookingSystem:
             lines.append(booking.to_record())
         return self.write_lines(BOOKINGS_FILE, lines)
     
+    def get_number(self, prompt, minimum=0):
+        while True:
+            try:
+                number = int(input(prompt))
+                if number < minimum:
+                    print("Please enter a number of at least", minimum)
+                else:
+                    return number
+            except ValueError:
+                print("Please enter a whole number.")

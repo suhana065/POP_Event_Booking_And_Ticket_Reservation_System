@@ -371,3 +371,18 @@ class EventBookingSystem:
                 self.admin_dashboard(username)
                 return
         print("Incorrect username or password.")
+        
+    def add_admin(self):
+        username = self.safe_text("New admin username: ")
+        password = self.safe_text("New admin password: ")
+
+        for line in self.read_lines(ADMINS_FILE):
+            parts = line.strip().split("|")
+            if len(parts) == 2 and parts[0].lower() == username.lower():
+                print("That username already exists.")
+                return
+
+        file = open(ADMINS_FILE, "a", encoding="utf-8")
+        file.write(username + "|" + password + "\n")
+        file.close()
+        print("New administrator added.")

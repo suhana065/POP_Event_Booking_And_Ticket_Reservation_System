@@ -209,3 +209,9 @@ class EventBookingSystem:
                 found = True
         if not found:
             print("No matching events found.")
+    
+    def add_event(self):
+        name = self.safe_text("Event name: ")
+        date = self.safe_text("Date (YYYY-MM-DD): ")
+        venue = self.safe_text("Venue: ")
+        category = self.safe_text("Category: ")

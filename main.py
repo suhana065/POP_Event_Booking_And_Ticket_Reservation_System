@@ -278,4 +278,28 @@ class EventBookingSystem:
         category = input("Category [" + event.category + "]: ").strip()
         price_text = input("Price [" + str(event.price) + "]: ").strip()
 
-        
+        old_values = (event.name, event.date, event.venue, event.category, event.price)
+        try:
+            if name:
+                event.name = name
+            if date:
+                event.date = date
+            if venue:
+                event.venue = venue
+            if category:
+                event.category = category
+            if price_text:
+                event.price = float(price_text)
+                if event.price < 0:
+                    raise ValueError
+        except ValueError:
+            event.name, event.date, event.venue, event.category, event.price = old_values
+            print("Invalid price. No changes were saved.")
+            return
+
+        if self.save_events():
+            self.refresh_data()
+            print("Event updated.")
+        else:
+            event.name, event.date, event.venue, event.category, event.price = old_values
+            self.refresh_data()

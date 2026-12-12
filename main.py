@@ -218,3 +218,6 @@ class EventBookingSystem:
         price = self.get_number("Ticket price in rupees: ", 0)
         capacity = self.get_number("Ticket capacity: ", 1)
         event_id = self.next_id(self.events, "E", "event_id")
+        
+        event = Event(event_id, name, date, venue, category, price, capacity)
+        self.events.append(event)

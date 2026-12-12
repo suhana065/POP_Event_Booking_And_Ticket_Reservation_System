@@ -386,3 +386,33 @@ class EventBookingSystem:
         file.write(username + "|" + password + "\n")
         file.close()
         print("New administrator added.")
+        
+    
+    def admin_dashboard(self, username):
+        while True:
+            print("\n=== ADMIN DASHBOARD:", username, "===")
+            print("1. View events")
+            print("2. Add event")
+            print("3. Update event")
+            print("4. Delete event")
+            print("5. View all bookings")
+            print("6. Add another administrator")
+            print("7. Log out")
+            choice = input("Choose: ").strip()
+
+            if choice == "1":
+                self.view_events()
+            elif choice == "2":
+                self.add_event()
+            elif choice == "3":
+                self.update_event()
+            elif choice == "4":
+                self.delete_event()
+            elif choice == "5":
+                self.view_bookings()
+            elif choice == "6":
+                self.add_admin()
+            elif choice == "7":
+                break
+            else:
+                print("Choose from 1 to 7.")

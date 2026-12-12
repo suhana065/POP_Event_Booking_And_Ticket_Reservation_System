@@ -159,3 +159,15 @@ class EventBookingSystem:
                     return number
             except ValueError:
                 print("Please enter a whole number.")
+                
+    def next_id(self, objects, prefix, id_attribute):
+        highest = 0
+        for item in objects:
+            item_id = getattr(item, id_attribute)
+            try:
+                number = int(item_id[1:])
+                if number > highest:
+                    highest = number
+            except ValueError:
+                pass
+        return prefix + str(highest + 1).zfill(3)

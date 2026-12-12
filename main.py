@@ -215,3 +215,6 @@ class EventBookingSystem:
         date = self.safe_text("Date (YYYY-MM-DD): ")
         venue = self.safe_text("Venue: ")
         category = self.safe_text("Category: ")
+        price = self.get_number("Ticket price in rupees: ", 0)
+        capacity = self.get_number("Ticket capacity: ", 1)
+        event_id = self.next_id(self.events, "E", "event_id")

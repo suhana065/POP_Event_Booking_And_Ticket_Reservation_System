@@ -444,3 +444,29 @@ class EventBookingSystem:
                 break
             else:
                 print("Choose from 1 to 6.")
+                
+    def run(self):
+        while True:
+            print("\n========================================")
+            print("EVENT BOOKING AND TICKET RESERVATION SYSTEM")
+            print("Welcome! Please choose an option.")
+            print("1. View Events")
+            print("2. Book Tickets")
+            print("3. Customer Dashboard")
+            print("4. Administrator Login")
+            print("5. Exit")
+            choice = input("Choose: ").strip()
+
+            if choice == "1":
+                self.view_events()
+            elif choice == "2":
+                self.book_tickets()
+            elif choice == "3":
+                self.customer_dashboard()
+            elif choice == "4":
+                self.admin_login()
+            elif choice == "5":
+                print("Thank you for using the system.")
+                break
+            else:
+                print("Invalid choice. Enter a number from 1 to 5.")

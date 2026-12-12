@@ -341,4 +341,11 @@ class EventBookingSystem:
         if booking_found is None:
             print("Booking not found.")
             return
+        if customer_email is not None and booking_found.email.lower() != customer_email.lower():
+            print("You can only cancel your own bookings.")
+            return
+        if booking_found.status != "Confirmed":
+            print("This booking is already cancelled.")
+            return
+
         

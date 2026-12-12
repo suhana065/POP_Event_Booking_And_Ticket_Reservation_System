@@ -303,3 +303,13 @@ class EventBookingSystem:
         else:
             event.name, event.date, event.venue, event.category, event.price = old_values
             self.refresh_data()
+            
+            
+    def delete_event(self):
+        event_id = input("Enter event ID to delete: ").strip().upper()
+        event = self.event_dictionary.get(event_id)
+        if event is None:
+            print("Event not found.")
+            return
+
+        

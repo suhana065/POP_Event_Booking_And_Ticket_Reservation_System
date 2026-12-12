@@ -2,29 +2,31 @@ EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
 ADMINS_FILE = "admins.txt"
 
+
 class Event:
-        def __init__(self, event_id, name, date, venue, category, price, available):
-            self.event_id = event_id
-            self.name = name
-            self.date = date
-            self.venue = venue
-            self.category = category
-            self.price = float(price)
-            self.available = int(available)
-            
-            def show_details(self):
-                print(
-                self.event_id, "|", self.name, "|", self.date, "|", self.venue,
-                "|", self.category, "| Rs.", format(self.price, ".2f"),
-                "| Tickets available:", self.available
-                )
-                
-            def to_record(self):
-                return (
-                self.event_id + "|" + self.name + "|" + self.date + "|" +
-                self.venue + "|" + self.category + "|" + str(self.price) +
-                "|" + str(self.available)
-                )
+    def __init__(self, event_id, name, date, venue, category, price, available):
+        self.event_id = event_id
+        self.name = name
+        self.date = date
+        self.venue = venue
+        self.category = category
+        self.price = float(price)
+        self.available = int(available)
+
+    def show_details(self):
+        print(
+            self.event_id, "|", self.name, "|", self.date, "|", self.venue,
+            "|", self.category, "| Rs.", format(self.price, ".2f"),
+            "| Tickets available:", self.available
+        )
+
+    def to_record(self):
+        return (
+            self.event_id + "|" + self.name + "|" + self.date + "|" +
+            self.venue + "|" + self.category + "|" + str(self.price) +
+            "|" + str(self.available)
+        )
+
                 
 class TicketDetails:
 

@@ -348,4 +348,14 @@ class EventBookingSystem:
             print("This booking is already cancelled.")
             return
 
-        
+        event = self.event_dictionary.get(booking_found.ticket_details.event_id)
+        if event is None:
+            print("The event for this booking was not found.")
+            return
+
+        event.available += booking_found.ticket_details.quantity
+        booking_found.status = "Cancelled"
+        if self.save_events() and self.save_bookings():
+            print("Booking cancelled and tickets returned.")
+        else:
+            print("There was a file error. Check the saved files.")

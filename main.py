@@ -244,3 +244,13 @@ class EventBookingSystem:
         if quantity > event.available:
             print("Not enough tickets are available.")
             return
+        
+        booking_id = self.next_id(self.bookings, "B", "booking_id")
+        total = event.price * quantity
+        ticket = TicketDetails(event.event_id, quantity, total)
+        booking = Booking(booking_id, customer, email, ticket)
+        old_available = event.available
+        event.available -= quantity
+        self.bookings.append(booking)
+
+        

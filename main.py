@@ -359,3 +359,15 @@ class EventBookingSystem:
             print("Booking cancelled and tickets returned.")
         else:
             print("There was a file error. Check the saved files.")
+            
+            
+    def admin_login(self):
+        username = input("Admin username: ").strip()
+        password = input("Admin password: ")
+        for line in self.read_lines(ADMINS_FILE):
+            parts = line.strip().split("|")
+            if len(parts) == 2 and parts[0] == username and parts[1] == password:
+                print("Welcome,", username)
+                self.admin_dashboard(username)
+                return
+        print("Incorrect username or password.")

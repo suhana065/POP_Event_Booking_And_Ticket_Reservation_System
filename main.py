@@ -185,7 +185,16 @@ class EventBookingSystem:
             print("There are no events yet.")
         else:
             for event in self.events:
-                # Duck typing: the program calls show_details() on an object.
                 event.show_details()
         if self.categories:
             print("Categories:", ", ".join(sorted(self.categories)))
+            
+            
+    def view_bookings(self, customer_email=None):
+        found = False
+        for booking in self.bookings:
+            if customer_email is None or booking.email.lower() == customer_email.lower():
+                booking.show_details()
+                found = True
+        if not found:
+            print("No bookings found.")

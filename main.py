@@ -330,3 +330,15 @@ class EventBookingSystem:
         else:
             self.events.append(event)
             self.refresh_data()
+            
+            
+    def cancel_booking(self, customer_email=None):
+        booking_id = input("Booking reference: ").strip().upper()
+        booking_found = None
+        for booking in self.bookings:
+            if booking.booking_id == booking_id:
+                booking_found = booking
+        if booking_found is None:
+            print("Booking not found.")
+            return
+        

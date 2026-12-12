@@ -416,3 +416,31 @@ class EventBookingSystem:
                 break
             else:
                 print("Choose from 1 to 7.")
+                
+                
+    def customer_dashboard(self):
+        email = input("Your email (for viewing/cancelling your bookings): ").strip()
+        while True:
+            print("\n=== CUSTOMER DASHBOARD ===")
+            print("1. View events")
+            print("2. Search events")
+            print("3. Book tickets")
+            print("4. View my bookings")
+            print("5. Cancel a booking")
+            print("6. Back to main menu")
+            choice = input("Choose: ").strip()
+
+            if choice == "1":
+                self.view_events()
+            elif choice == "2":
+                self.search_events()
+            elif choice == "3":
+                self.book_tickets()
+            elif choice == "4":
+                self.view_bookings(email)
+            elif choice == "5":
+                self.cancel_booking(email)
+            elif choice == "6":
+                break
+            else:
+                print("Choose from 1 to 6.")

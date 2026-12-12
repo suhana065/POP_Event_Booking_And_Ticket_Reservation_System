@@ -171,3 +171,10 @@ class EventBookingSystem:
             except ValueError:
                 pass
         return prefix + str(highest + 1).zfill(3)
+    
+    def safe_text(self, prompt):
+        while True:
+            value = input(prompt).strip()
+            if value and "|" not in value and "\n" not in value:
+                return value
+            print("Please enter text and do not use the | character.")

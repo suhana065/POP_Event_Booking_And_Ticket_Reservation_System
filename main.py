@@ -221,3 +221,8 @@ class EventBookingSystem:
         
         event = Event(event_id, name, date, venue, category, price, capacity)
         self.events.append(event)
+        if self.save_events():
+            self.refresh_data()
+            print("Event added. Event ID:", event_id)
+        else:
+            self.events.remove(event)

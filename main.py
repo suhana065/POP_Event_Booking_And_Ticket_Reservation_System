@@ -475,3 +475,6 @@ class EventBookingSystem:
 def main():
     system = EventBookingSystem()
     system.run()
+    
+if __name__ == "__main__":
+    main()

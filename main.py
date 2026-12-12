@@ -226,3 +226,14 @@ class EventBookingSystem:
             print("Event added. Event ID:", event_id)
         else:
             self.events.remove(event)
+            
+    def book_tickets(self):
+        self.view_events()
+        event_id = input("Enter event ID: ").strip().upper()
+        event = self.event_dictionary.get(event_id)
+        if event is None:
+            print("Event not found.")
+            return
+        if event.available < 1:
+            print("This event is sold out.")
+            return

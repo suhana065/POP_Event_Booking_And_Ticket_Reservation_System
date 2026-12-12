@@ -253,4 +253,12 @@ class EventBookingSystem:
         event.available -= quantity
         self.bookings.append(booking)
 
-        
+        if self.save_bookings() and self.save_events():
+            print("Booking confirmed. Reference:", booking_id)
+            print("Total cost: Rs.", format(total, ".2f"))
+        else:
+            event.available = old_available
+            self.bookings.remove(booking)
+            self.save_events()
+            self.save_bookings()
+            print("Booking was not saved. Please try again.")

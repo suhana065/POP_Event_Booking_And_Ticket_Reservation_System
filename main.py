@@ -237,3 +237,10 @@ class EventBookingSystem:
         if event.available < 1:
             print("This event is sold out.")
             return
+        
+        customer = self.safe_text("Customer name: ")
+        email = self.safe_text("Customer email: ")
+        quantity = self.get_number("Number of tickets: ", 1)
+        if quantity > event.available:
+            print("Not enough tickets are available.")
+            return

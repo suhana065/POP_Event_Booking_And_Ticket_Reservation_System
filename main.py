@@ -262,3 +262,20 @@ class EventBookingSystem:
             self.save_events()
             self.save_bookings()
             print("Booking was not saved. Please try again.")
+            
+            
+    def update_event(self):
+        event_id = input("Enter event ID to update: ").strip().upper()
+        event = self.event_dictionary.get(event_id)
+        if event is None:
+            print("Event not found.")
+            return
+
+        print("Press Enter to keep the current value.")
+        name = input("Name [" + event.name + "]: ").strip()
+        date = input("Date [" + event.date + "]: ").strip()
+        venue = input("Venue [" + event.venue + "]: ").strip()
+        category = input("Category [" + event.category + "]: ").strip()
+        price_text = input("Price [" + str(event.price) + "]: ").strip()
+
+        

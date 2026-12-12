@@ -198,3 +198,14 @@ class EventBookingSystem:
                 found = True
         if not found:
             print("No bookings found.")
+            
+            
+    def search_events(self):
+        search_text = input("Search by event name or category: ").lower().strip()
+        found = False
+        for event in self.events:
+            if search_text in event.name.lower() or search_text in event.category.lower():
+                event.show_details()
+                found = True
+        if not found:
+            print("No matching events found.")

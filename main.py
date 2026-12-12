@@ -178,3 +178,14 @@ class EventBookingSystem:
             if value and "|" not in value and "\n" not in value:
                 return value
             print("Please enter text and do not use the | character.")
+            
+    def view_events(self):
+        print("\n--- EVENTS ---")
+        if len(self.events) == 0:
+            print("There are no events yet.")
+        else:
+            for event in self.events:
+                # Duck typing: the program calls show_details() on an object.
+                event.show_details()
+        if self.categories:
+            print("Categories:", ", ".join(sorted(self.categories)))

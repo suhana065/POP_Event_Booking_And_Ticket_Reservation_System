@@ -470,3 +470,8 @@ class EventBookingSystem:
                 break
             else:
                 print("Invalid choice. Enter a number from 1 to 5.")
+                
+                
+def main():
+    system = EventBookingSystem()
+    system.run()

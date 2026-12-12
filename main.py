@@ -312,4 +312,21 @@ class EventBookingSystem:
             print("Event not found.")
             return
 
-        
+        has_booking = False
+        for booking in self.bookings:
+            if booking.ticket_details.event_id == event_id and booking.status == "Confirmed":
+                has_booking = True
+        if has_booking:
+            print("Cancel confirmed bookings before deleting this event.")
+            return
+
+        if input("Type YES to confirm deletion: ") != "YES":
+            print("Deletion cancelled.")
+            return
+        self.events.remove(event)
+        if self.save_events():
+            self.refresh_data()
+            print("Event deleted.")
+        else:
+            self.events.append(event)
+            self.refresh_data()

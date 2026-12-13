@@ -31,6 +31,11 @@ class Event:
 
                 
 class TicketDetails:
+    
+    """This class stores the ticket details for a booking, including the event ID,
+    the number of tickets booked, and the total price, it also has a function
+    to display the ticket information so the customer can see how many tickets
+    they have booked and how much they need to pay."""
 
     def __init__(self, event_id, quantity, total):
         self.event_id = event_id

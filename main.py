@@ -201,6 +201,42 @@ class EventBookingSystem:
                 found = True
         if not found:
             print("No bookings found.")
+
+    def customer_register(self):
+        print("\n=== CUSTOMER REGISTRATION ===")
+        name = self.safe_text("Your name: ")
+        email = self.safe_text("Your email: ").lower()
+        password = self.safe_text("Create a password: ")
+
+        for line in self.read_lines(CUSTOMERS_FILE):
+            parts = line.strip().split("|")
+            if len(parts) == 3 and parts[1].lower() == email:
+                print("An account with this email already exists.")
+                return
+
+        with open(CUSTOMERS_FILE, "a", encoding="utf-8") as file:
+            file.write(name + "|" + email + "|" + password + "\n")
+
+        print("Registration successful. You can now log in.")
+
+    def customer_login(self):
+        print("\n=== CUSTOMER LOGIN ===")
+        email = input("Email: ").strip().lower()
+        password = input("Password: ")
+
+        for line in self.read_lines(CUSTOMERS_FILE):
+            parts = line.strip().split("|")
+
+            if (
+                len(parts) == 3
+                and parts[1].lower() == email
+                and parts[2] == password
+            ):
+                print("Welcome,", parts[0])
+                self.customer_dashboard(parts[0], parts[1])
+                return
+
+        print("Incorrect email or password.")
             
             
     def search_events(self):
@@ -230,28 +266,38 @@ class EventBookingSystem:
         else:
             self.events.remove(event)
             
-    def book_tickets(self):
+    
+    def book_tickets(self, customer_name=None, customer_email=None):
         self.view_events()
         event_id = input("Enter event ID: ").strip().upper()
         event = self.event_dictionary.get(event_id)
+
         if event is None:
             print("Event not found.")
             return
+
         if event.available < 1:
             print("This event is sold out.")
             return
-        
-        customer = self.safe_text("Customer name: ")
-        email = self.safe_text("Customer email: ")
+
+        if customer_name is None or customer_email is None:
+            customer = self.safe_text("Customer name: ")
+            email = self.safe_text("Customer email: ")
+        else:
+            customer = customer_name
+            email = customer_email
+
         quantity = self.get_number("Number of tickets: ", 1)
+
         if quantity > event.available:
             print("Not enough tickets are available.")
             return
-        
+
         booking_id = self.next_id(self.bookings, "B", "booking_id")
         total = event.price * quantity
         ticket = TicketDetails(event.event_id, quantity, total)
         booking = Booking(booking_id, customer, email, ticket)
+
         old_available = event.available
         event.available -= quantity
         self.bookings.append(booking)
@@ -265,6 +311,7 @@ class EventBookingSystem:
             self.save_events()
             self.save_bookings()
             print("Booking was not saved. Please try again.")
+
             
             
     def update_event(self):
@@ -421,8 +468,7 @@ class EventBookingSystem:
                 print("Choose from 1 to 7.")
                 
                 
-    def customer_dashboard(self):
-        email = input("Your email (for viewing/cancelling your bookings): ").strip()
+    def customer_dashboard(self, customer_name, email):
         while True:
             print("\n=== CUSTOMER DASHBOARD ===")
             print("1. View events")
@@ -438,7 +484,7 @@ class EventBookingSystem:
             elif choice == "2":
                 self.search_events()
             elif choice == "3":
-                self.book_tickets()
+                self.book_tickets(customer_name, email)
             elif choice == "4":
                 self.view_bookings(email)
             elif choice == "5":
@@ -464,8 +510,24 @@ class EventBookingSystem:
                 self.view_events()
             elif choice == "2":
                 self.book_tickets()
+           
             elif choice == "3":
-                self.customer_dashboard()
+                print("\n=== CUSTOMER ACCOUNT ===")
+                print("1. Register")
+                print("2. Login")
+                print("3. Back to main menu")
+
+                account_choice = input("Choose: ").strip()
+
+                if account_choice == "1":
+                    self.customer_register()
+                elif account_choice == "2":
+                    self.customer_login()
+                elif account_choice == "3":
+                    pass
+                else:
+                    print("Invalid choice.")
+
             elif choice == "4":
                 self.admin_login()
             elif choice == "5":

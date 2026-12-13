@@ -1,1 +1,2 @@
 E001|prom night|2026-12-18|kwality banquet|dance|3000.0|20
+E002|pole dancer|2026-12-17|malla hottel|music|350.0|30

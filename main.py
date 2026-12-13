@@ -1,6 +1,7 @@
 EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
 ADMINS_FILE = "admins.txt"
+CUSTOMERS_FILE = "customers.txt"
 
 
 class Event:
@@ -35,8 +36,8 @@ class TicketDetails:
         self.quantity = int(quantity)
         self.total = float(total)
     
-        def show_details(self):
-            print(
+    def show_details(self):
+        print(
             "Event:", self.event_id,
             "| Tickets:", self.quantity,
             "| Total: Rs.", format(self.total, ".2f")

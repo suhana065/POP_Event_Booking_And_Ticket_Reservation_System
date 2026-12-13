@@ -5,6 +5,7 @@ CUSTOMERS_FILE = "customers.txt"
 
 
 class Event:
+    """This function stores the details of an event."""
     def __init__(self, event_id, name, date, venue, category, price, available):
         self.event_id = event_id
         self.name = name

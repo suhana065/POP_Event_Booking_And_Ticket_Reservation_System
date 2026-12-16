@@ -533,24 +533,19 @@ class EventBookingSystem:
             else:
                 print("Choose from 1 to 6.")
                 
+    
     def run(self):
         while True:
             print("\n========================================")
             print("EVENT BOOKING AND TICKET RESERVATION SYSTEM")
             print("Welcome! Please choose an option.")
-            print("1. View Events")
-            print("2. Book Tickets")
-            print("3. Customer Dashboard")
-            print("4. Administrator Login")
-            print("5. Exit")
+            print("1. Customer Account")
+            print("2. Administrator Login")
+            print("3. Exit")
+
             choice = input("Choose: ").strip()
 
             if choice == "1":
-                self.view_events()
-            elif choice == "2":
-                self.book_tickets()
-           
-            elif choice == "3":
                 print("\n=== CUSTOMER ACCOUNT ===")
                 print("1. Register")
                 print("2. Login")
@@ -563,17 +558,20 @@ class EventBookingSystem:
                 elif account_choice == "2":
                     self.customer_login()
                 elif account_choice == "3":
-                    pass
+                    continue
                 else:
                     print("Invalid choice.")
 
-            elif choice == "4":
+            elif choice == "2":
                 self.admin_login()
-            elif choice == "5":
+
+            elif choice == "3":
                 print("Thank you for using the system.")
                 break
+
             else:
-                print("Invalid choice. Enter a number from 1 to 5.")
+                print("Invalid choice. Enter a number from 1 to 3.")
+
                 
                 
 def main():

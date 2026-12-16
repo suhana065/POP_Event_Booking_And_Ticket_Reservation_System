@@ -216,9 +216,17 @@ class EventBookingSystem:
 
         for line in self.read_lines(CUSTOMERS_FILE):
             parts = line.strip().split("|")
-            if len(parts) == 3 and parts[1].lower() == email:
-                print("An account with this email already exists.")
-                return
+
+            if len(parts) == 3:
+                # Check whether the name is already registered
+                if parts[0].strip().lower() == name.lower():
+                    print("This name is already registered. Please use another name.")
+                    return
+
+                # Check whether the email is already registered
+                if parts[1].strip().lower() == email:
+                    print("An account with this email already exists.")
+                    return
 
         with open(CUSTOMERS_FILE, "a", encoding="utf-8") as file:
             file.write(name + "|" + email + "|" + password + "\n")

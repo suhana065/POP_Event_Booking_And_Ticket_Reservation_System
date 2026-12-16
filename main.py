@@ -138,7 +138,7 @@ class EventBookingSystem:
                 print("Skipping an invalid booking record.")
     def load_admins(self):
         self.read_lines(ADMINS_FILE)
-        # CHeck admin records directly from admins.txt during login time.
+        # Check admin records directly from admins.txt during login time.
     def refresh_data(self):
         self.event_dictionary = {}
         self.categories = set()
@@ -225,24 +225,35 @@ class EventBookingSystem:
 
         print("Registration successful. You can now log in.")
 
+
     def customer_login(self):
         print("\n=== CUSTOMER LOGIN ===")
         email = input("Email: ").strip().lower()
-        password = input("Password: ")
 
-        for line in self.read_lines(CUSTOMERS_FILE):
-            parts = line.strip().split("|")
+        for attempt in range(3):
+            password = input("Password: ")
 
-            if (
-                len(parts) == 3
-                and parts[1].lower() == email
-                and parts[2] == password
-            ):
-                print("Welcome,", parts[0])
-                self.customer_dashboard(parts[0], parts[1])
-                return
+            for line in self.read_lines(CUSTOMERS_FILE):
+                parts = line.strip().split("|")
 
-        print("Incorrect email or password.")
+                if (
+                    len(parts) == 3
+                    and parts[1].lower() == email
+                    and parts[2] == password
+                ):
+                    print("Welcome,", parts[0])
+                    self.customer_dashboard(parts[0], parts[1])
+                    return
+
+            print("Incorrect password.")
+
+            if attempt < 2:
+                print("Attempts remaining:", 2 - attempt)
+
+        print("Three failed attempts. Program terminated.")
+        import sys
+        sys.exit(1)
+
             
             
     def search_events(self):
@@ -417,16 +428,30 @@ class EventBookingSystem:
             print("There was a file error. Check the saved files.")
             
             
+    
     def admin_login(self):
         username = input("Admin username: ").strip()
-        password = input("Admin password: ")
-        for line in self.read_lines(ADMINS_FILE):
-            parts = line.strip().split("|")
-            if len(parts) == 2 and parts[0] == username and parts[1] == password:
-                print("Welcome,", username)
-                self.admin_dashboard(username)
-                return
-        print("Incorrect username or password.")
+
+        for attempt in range(3):
+            password = input("Admin password: ")
+
+            for line in self.read_lines(ADMINS_FILE):
+                parts = line.strip().split("|")
+
+                if len(parts) == 2 and parts[0] == username and parts[1] == password:
+                    print("Welcome,", username)
+                    self.admin_dashboard(username)
+                    return
+
+            print("Incorrect password.")
+
+            if attempt < 2:
+                print("Attempts remaining:", 2 - attempt)
+
+        print("Three failed attempts. Program terminated.")
+        import sys
+        sys.exit(1)
+
         
     def add_admin(self):
         username = self.safe_text("New admin username: ")

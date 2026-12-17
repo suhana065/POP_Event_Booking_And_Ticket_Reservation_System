@@ -274,6 +274,37 @@ class EventBookingSystem:
                 found = True
         if not found:
             print("No bookings found.")
+            
+    def sales_report(self):
+        print("\n--- SALES REPORT ---")
+        totals = {}
+        for booking in self.bookings:
+            if booking.status == CONFIRMED:
+                event_id = booking.ticket_details.event_id
+                if event_id not in totals:
+                    totals[event_id] = [0, 0.0]
+                totals[event_id][0] += booking.ticket_details.quantity
+                totals[event_id][1] += booking.ticket_details.total
+
+        if len(totals) == 0:
+            print("No confirmed bookings yet.")
+            return
+
+        all_tickets = 0
+        all_revenue = 0.0
+        for event_id in sorted(totals):
+            tickets = totals[event_id][0]
+            revenue = totals[event_id][1]
+            name = self.event_name(event_id)
+            if name is None:
+                name = "(event deleted)"
+            print(event_id, "|", name, "| Tickets sold:", tickets,
+                "| Revenue: Rs.", format(revenue, ".2f"))
+            all_tickets += tickets
+            all_revenue += revenue
+
+        print("TOTAL | Tickets sold:", all_tickets,
+            "| Revenue: Rs.", format(all_revenue, ".2f"))
 
     def customer_register(self):
         print("\n=== CUSTOMER REGISTRATION ===")
@@ -548,8 +579,9 @@ class EventBookingSystem:
             print("4. Update event")
             print("5. Delete event")
             print("6. View all bookings")
-            print("7. Add another administrator")
-            print("8. Log out")
+            print("7. Sales report")
+            print("8. Add another administrator")
+            print("9. Log out")
             choice = input("Choose: ").strip()
 
             if choice == "1":
@@ -563,10 +595,12 @@ class EventBookingSystem:
             elif choice == "5":
                 self.delete_event()
             elif choice == "6":
-                self.view_bookings()
+                self.sales_report()
             elif choice == "7":
-                self.add_admin()
+                self.view_bookings()
             elif choice == "8":
+                self.add_admin()
+            elif choice == "9":
                 break
             else:
                 print("Choose from 1 to 7.")

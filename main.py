@@ -214,15 +214,38 @@ class EventBookingSystem:
                 return value
             print("Please enter text and do not use the | character.")
             
-    def view_events(self):
+    def view_events(self, events=None):
+        if events is None:
+            events = self.events
         print("\n--- EVENTS ---")
-        if len(self.events) == 0:
+        if len(events) == 0:
             print("There are no events yet.")
         else:
-            for event in self.events:
+            for event in events:
                 event.show_details()
         if self.categories:
             print("Categories:", ", ".join(sorted(self.categories)))
+            
+    def sort_events(self):
+        print("\nSort events by:")
+        print("1. Date (earliest first)")
+        print("2. Price (cheapest first)")
+        print("3. Price (most expensive first)")
+        print("4. Name (A to Z)")
+        choice = input("Choose: ").strip()
+
+        if choice == "1":
+            ordered = sorted(self.events, key=lambda event: event.date)
+        elif choice == "2":
+            ordered = sorted(self.events, key=lambda event: event.price)
+        elif choice == "3":
+            ordered = sorted(self.events, key=lambda event: event.price, reverse=True)
+        elif choice == "4":
+            ordered = sorted(self.events, key=lambda event: event.name.lower())
+        else:
+            print("Choose from 1 to 4.")
+            return
+        self.view_events(ordered)
             
     def password_is_strong(self, password):
         has_digit = False
@@ -520,27 +543,30 @@ class EventBookingSystem:
         while True:
             print("\n=== ADMIN DASHBOARD:", username, "===")
             print("1. View events")
-            print("2. Add event")
-            print("3. Update event")
-            print("4. Delete event")
-            print("5. View all bookings")
-            print("6. Add another administrator")
-            print("7. Log out")
+            print("2. Sort events")
+            print("3. Add event")
+            print("4. Update event")
+            print("5. Delete event")
+            print("6. View all bookings")
+            print("7. Add another administrator")
+            print("8. Log out")
             choice = input("Choose: ").strip()
 
             if choice == "1":
                 self.view_events()
             elif choice == "2":
-                self.add_event()
+                self.sort_events()
             elif choice == "3":
-                self.update_event()
+                self.add_event()
             elif choice == "4":
-                self.delete_event()
+                self.update_event()
             elif choice == "5":
-                self.view_bookings()
+                self.delete_event()
             elif choice == "6":
-                self.add_admin()
+                self.view_bookings()
             elif choice == "7":
+                self.add_admin()
+            elif choice == "8":
                 break
             else:
                 print("Choose from 1 to 7.")
@@ -550,24 +576,27 @@ class EventBookingSystem:
         while True:
             print("\n=== CUSTOMER DASHBOARD ===")
             print("1. View events")
-            print("2. Search events")
-            print("3. Book tickets")
-            print("4. View my bookings")
-            print("5. Cancel a booking")
-            print("6. Back to main menu")
+            print("2. Sort events")
+            print("3. Search events")
+            print("4. Book tickets")
+            print("5. View my bookings")
+            print("6. Cancel a booking")
+            print("7. Back to main menu")
             choice = input("Choose: ").strip()
 
             if choice == "1":
                 self.view_events()
             elif choice == "2":
-                self.search_events()
+                self.sort_events()
             elif choice == "3":
-                self.book_tickets(customer_name, email)
+                self.search_events()
             elif choice == "4":
-                self.view_bookings(email)
+                self.book_tickets(customer_name, email)
             elif choice == "5":
-                self.cancel_booking(email)
+                self.view_bookings(email)
             elif choice == "6":
+                self.cancel_booking(email)
+            elif choice == "7":
                 break
             else:
                 print("Choose from 1 to 6.")

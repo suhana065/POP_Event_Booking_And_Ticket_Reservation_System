@@ -19,11 +19,15 @@ class Event:
         self.price = float(price)
         self.available = int(available)
 
-    def show_details(self):
+    def show_details(self, event_name=None):
+        if event_name is None:
+            event_text = self.event_id
+        else:
+            event_text = self.event_id + " (" + event_name + ")"
         print(
-            self.event_id, "|", self.name, "|", self.date, "|", self.venue,
-            "|", self.category, "| Rs.", format(self.price, ".2f"),
-            "| Tickets available:", self.available
+            "Event:", event_text,
+            "| Tickets:", self.quantity,
+            "| Total: Rs.", format(self.total, ".2f")
         )
 
     def to_record(self):
@@ -46,12 +50,9 @@ class TicketDetails:
         self.quantity = int(quantity)
         self.total = float(total)
     
-    def show_details(self):
-        print(
-            "Event:", self.event_id,
-            "| Tickets:", self.quantity,
-            "| Total: Rs.", format(self.total, ".2f")
-        )
+    def show_details(self, event_name=None):
+        print(self.booking_id, "|", self.customer, "|", self.email, "| Status:", self.status)
+        self.ticket_details.show_details(event_name)
 
 class Booking:
     """Stores one booking and owns its ticketdetails object."""
@@ -246,7 +247,7 @@ class EventBookingSystem:
         found = False
         for booking in self.bookings:
             if customer_email is None or booking.email.lower() == customer_email.lower():
-                booking.show_details()
+                booking.show_details(self.event_name(booking.ticket_details.event_id))
                 found = True
         if not found:
             print("No bookings found.")

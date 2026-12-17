@@ -3,10 +3,10 @@ BOOKINGS_FILE = "bookings.txt"
 ADMINS_FILE = "admins.txt"
 CUSTOMERS_FILE = "customers.txt"
 
-
-
-
-
+CONFIRMED = "Confirmed"
+CANCELLED = "Cancelled"
+MIN_PASSWORD_LENGTH = 6
+MAX_LOGIN_ATTEMPTS = 3
 
 class Event:
     """This function stores the details of an event."""
@@ -56,7 +56,7 @@ class TicketDetails:
 class Booking:
     """Stores one booking and owns its ticketdetails object."""
 
-    def __init__(self, booking_id, customer, email, ticket_details, status="Confirmed"):
+    def __init__(self, booking_id, customer, email, ticket_details, status="CONFIRMED"):
         self.booking_id = booking_id
         self.customer = customer
         self.email = email
@@ -247,7 +247,7 @@ class EventBookingSystem:
         print("\n=== CUSTOMER LOGIN ===")
         email = input("Email: ").strip().lower()
 
-        for attempt in range(3):
+        for attempt in range(MAX_LOGIN_ATTEMPTS):
             password = input("Password: ")
 
             for line in self.read_lines(CUSTOMERS_FILE):
@@ -264,8 +264,9 @@ class EventBookingSystem:
 
             print("Incorrect password.")
 
-            if attempt < 2:
-                print("Attempts remaining:", 2 - attempt)
+            remaining = MAX_LOGIN_ATTEMPTS - 1 - attempt
+            if remaining > 0:
+                print("Attempts remaining:", remaining)
 
         print("Three failed attempts. Program terminated.")
         import sys
@@ -398,7 +399,7 @@ class EventBookingSystem:
 
         has_booking = False
         for booking in self.bookings:
-            if booking.ticket_details.event_id == event_id and booking.status == "Confirmed":
+            if booking.ticket_details.event_id == event_id and booking.status == "CONFIRMED":
                 has_booking = True
         if has_booking:
             print("Cancel confirmed bookings before deleting this event.")
@@ -428,7 +429,7 @@ class EventBookingSystem:
         if customer_email is not None and booking_found.email.lower() != customer_email.lower():
             print("You can only cancel your own bookings.")
             return
-        if booking_found.status != "Confirmed":
+        if booking_found.status != "CONFIRMED":
             print("This booking is already cancelled.")
             return
 
@@ -438,7 +439,7 @@ class EventBookingSystem:
             return
 
         event.available += booking_found.ticket_details.quantity
-        booking_found.status = "Cancelled"
+        booking_found.status = "CANCELLED"
         if self.save_events() and self.save_bookings():
             print("Booking cancelled and tickets returned.")
         else:
@@ -449,7 +450,7 @@ class EventBookingSystem:
     def admin_login(self):
         username = input("Admin username: ").strip()
 
-        for attempt in range(3):
+        for attempt in range(MAX_LOGIN_ATTEMPTS):
             password = input("Admin password: ")
 
             for line in self.read_lines(ADMINS_FILE):
@@ -462,8 +463,9 @@ class EventBookingSystem:
 
             print("Incorrect password.")
 
-            if attempt < 2:
-                print("Attempts remaining:", 2 - attempt)
+            remaining = MAX_LOGIN_ATTEMPTS - 1 - attempt
+            if remaining > 0:
+                print("Attempts remaining:", remaining)
 
         print("Three failed attempts. Program terminated.")
         import sys

@@ -115,7 +115,7 @@ class EventBookingSystem:
         except OSError as error:
             print("Could not save", filename, ":", error)
             return False
-        
+         
     def load_events(self):
         self.events = []
         for line in self.read_lines(EVENTS_FILE):
@@ -154,6 +154,22 @@ class EventBookingSystem:
         for event in self.events:
             self.event_dictionary[event.event_id] = event
             self.categories.add(event.category)    
+    
+    def find_event(self, event_id):
+        return self.event_dictionary.get(event_id.strip().upper())
+
+    def find_booking(self, booking_id):
+        booking_id = booking_id.strip().upper()
+        for booking in self.bookings:
+            if booking.booking_id == booking_id:
+                return booking
+        return None
+
+    def event_name(self, event_id):
+        event = self.find_event(event_id)
+        if event is None:
+            return None
+        return event.name
     
     def save_events(self):
         lines = []
@@ -304,8 +320,7 @@ class EventBookingSystem:
     
     def book_tickets(self, customer_name=None, customer_email=None):
         self.view_events()
-        event_id = input("Enter event ID: ").strip().upper()
-        event = self.event_dictionary.get(event_id)
+        event = self.find_event(input("Enter event ID: "))
 
         if event is None:
             print("Event not found.")
@@ -397,14 +412,11 @@ class EventBookingSystem:
             print("Event not found.")
             return
 
-        has_booking = False
         for booking in self.bookings:
-            if booking.ticket_details.event_id == event_id and booking.status == "CONFIRMED":
-                has_booking = True
-        if has_booking:
-            print("Cancel confirmed bookings before deleting this event.")
-            return
-
+            if booking.ticket_details.event_id == event.event_id and booking.status == CONFIRMED:
+                print("Cancel confirmed bookings before deleting this event.")
+                return
+    
         if input("Type YES to confirm deletion: ") != "YES":
             print("Deletion cancelled.")
             return
@@ -418,28 +430,25 @@ class EventBookingSystem:
             
             
     def cancel_booking(self, customer_email=None):
-        booking_id = input("Booking reference: ").strip().upper()
-        booking_found = None
-        for booking in self.bookings:
-            if booking.booking_id == booking_id:
-                booking_found = booking
-        if booking_found is None:
+        """Cancel a booking and return its tickets to the event."""
+        booking = self.find_booking(input("Booking reference: "))
+        if booking is None:
             print("Booking not found.")
             return
-        if customer_email is not None and booking_found.email.lower() != customer_email.lower():
+        if customer_email is not None and booking.email.lower() != customer_email.lower():
             print("You can only cancel your own bookings.")
             return
-        if booking_found.status != "CONFIRMED":
+        if booking.status != CONFIRMED:
             print("This booking is already cancelled.")
             return
 
-        event = self.event_dictionary.get(booking_found.ticket_details.event_id)
+        event = self.find_event(booking.ticket_details.event_id)
         if event is None:
             print("The event for this booking was not found.")
             return
 
-        event.available += booking_found.ticket_details.quantity
-        booking_found.status = "CANCELLED"
+        event.available += booking.ticket_details.quantity
+        booking.status = CANCELLED
         if self.save_events() and self.save_bookings():
             print("Booking cancelled and tickets returned.")
         else:

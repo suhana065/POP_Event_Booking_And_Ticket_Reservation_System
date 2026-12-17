@@ -19,15 +19,11 @@ class Event:
         self.price = float(price)
         self.available = int(available)
 
-    def show_details(self, event_name=None):
-        if event_name is None:
-            event_text = self.event_id
-        else:
-            event_text = self.event_id + " (" + event_name + ")"
+    def show_details(self):
         print(
-            "Event:", event_text,
-            "| Tickets:", self.quantity,
-            "| Total: Rs.", format(self.total, ".2f")
+            self.event_id, "|", self.name, "|", self.date, "|", self.venue,
+            "|", self.category, "| Rs.", format(self.price, ".2f"),
+            "| Tickets available:", self.available
         )
 
     def to_record(self):
@@ -51,26 +47,32 @@ class TicketDetails:
         self.total = float(total)
     
     def show_details(self, event_name=None):
-        print(self.booking_id, "|", self.customer, "|", self.email, "| Status:", self.status)
-        self.ticket_details.show_details(event_name)
+        if event_name is None:
+            event_text = self.event_id
+        else:
+            event_text = self.event_id + " (" + event_name + ")"
+        print(
+            "Event:", event_text,
+            "| Tickets:", self.quantity,
+            "| Total: Rs.", format(self.total, ".2f")
+        )
 
 class Booking:
     """Stores one booking and owns its ticketdetails object."""
 
-    def __init__(self, booking_id, customer, email, ticket_details, status="CONFIRMED"):
+    def __init__(self, booking_id, customer, email, ticket_details, status=CONFIRMED):
         self.booking_id = booking_id
         self.customer = customer
         self.email = email
         self.ticket_details = ticket_details
         self.status = status
         
-    def show_details(self):
+    def show_details(self, event_name=None):
         print(
             self.booking_id, "|", self.customer, "|", self.email,
             "| Status:", self.status
         )
-       
-        self.ticket_details.show_details()
+        self.ticket_details.show_details(event_name)
         
         
     def to_record(self):
@@ -255,7 +257,7 @@ class EventBookingSystem:
                 has_digit = True
             if character.isalpha():
                 has_letter = True
-                return len(password) >= MIN_PASSWORD_LENGTH and has_digit and has_letter
+        return len(password) >= MIN_PASSWORD_LENGTH and has_digit and has_letter
 
     def get_new_password(self, prompt):
         while True:
@@ -578,8 +580,8 @@ class EventBookingSystem:
             print("3. Add event")
             print("4. Update event")
             print("5. Delete event")
-            print("6. View all bookings")
-            print("7. Sales report")
+            print("6. Sales report")
+            print("7. View all bookings")
             print("8. Add another administrator")
             print("9. Log out")
             choice = input("Choose: ").strip()

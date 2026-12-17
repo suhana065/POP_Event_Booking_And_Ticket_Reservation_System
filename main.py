@@ -4,6 +4,10 @@ ADMINS_FILE = "admins.txt"
 CUSTOMERS_FILE = "customers.txt"
 
 
+
+
+
+
 class Event:
     """This function stores the details of an event."""
     def __init__(self, event_id, name, date, venue, category, price, available):
@@ -136,9 +140,14 @@ class EventBookingSystem:
                     self.bookings.append(booking)
             except ValueError:
                 print("Skipping an invalid booking record.")
+                
     def load_admins(self):
-        self.read_lines(ADMINS_FILE)
-        # Check admin records directly from admins.txt during login time.
+        lines = self.read_lines(ADMINS_FILE)
+        if len([l for l in lines if l.strip()]) == 0:
+            self.write_lines(ADMINS_FILE, ["admin|admin123"])
+            print("Default admin created: admin / admin123")
+        
+        
     def refresh_data(self):
         self.event_dictionary = {}
         self.categories = set()

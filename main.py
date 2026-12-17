@@ -223,6 +223,24 @@ class EventBookingSystem:
         if self.categories:
             print("Categories:", ", ".join(sorted(self.categories)))
             
+    def password_is_strong(self, password):
+        has_digit = False
+        has_letter = False
+        for character in password:
+            if character.isdigit():
+                has_digit = True
+            if character.isalpha():
+                has_letter = True
+                return len(password) >= MIN_PASSWORD_LENGTH and has_digit and has_letter
+
+    def get_new_password(self, prompt):
+        while True:
+            password = self.safe_text(prompt)
+            if self.password_is_strong(password):
+                return password
+            print("Password must be at least", MIN_PASSWORD_LENGTH,
+                "characters and contain at least one letter and one digit.")
+            
             
     def view_bookings(self, customer_email=None):
         found = False
@@ -237,7 +255,7 @@ class EventBookingSystem:
         print("\n=== CUSTOMER REGISTRATION ===")
         name = self.safe_text("Your name: ")
         email = self.safe_text("Your email: ").lower()
-        password = self.safe_text("Create a password: ")
+        password = self.get_new_password("Create a password: ")
 
         for line in self.read_lines(CUSTOMERS_FILE):
             parts = line.strip().split("|")
@@ -483,7 +501,7 @@ class EventBookingSystem:
         
     def add_admin(self):
         username = self.safe_text("New admin username: ")
-        password = self.safe_text("New admin password: ")
+        password = self.get_new_password("New admin password: ")
 
         for line in self.read_lines(ADMINS_FILE):
             parts = line.strip().split("|")

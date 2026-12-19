@@ -1,3 +1,5 @@
+import sys
+
 EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
 ADMINS_FILE = "admins.txt"

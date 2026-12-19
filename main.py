@@ -366,38 +366,6 @@ class EventBookingSystem:
 
         print("Registration successful. You can now log in.")
 
-
-    def customer_login(self):
-        print("\n=== CUSTOMER LOGIN ===")
-        email = input("Email: ").strip().lower()
-
-        for attempt in range(MAX_LOGIN_ATTEMPTS):
-            password = input("Password: ")
-
-            for line in self.read_lines(CUSTOMERS_FILE):
-                parts = line.strip().split("|")
-
-                if (
-                    len(parts) == 3
-                    and parts[1].lower() == email
-                    and parts[2] == password
-                ):
-                    print("Welcome,", parts[0])
-                    self.customer_dashboard(parts[0], parts[1])
-                    return
-
-            print("Incorrect password.")
-
-            remaining = MAX_LOGIN_ATTEMPTS - 1 - attempt
-            if remaining > 0:
-                print("Attempts remaining:", remaining)
-
-        print("Three failed attempts. Program terminated.")
-        import sys
-        sys.exit(1)
-
-            
-            
     def search_events(self):
         search_text = input("Search by event name or category: ").lower().strip()
         found = False
@@ -562,32 +530,6 @@ class EventBookingSystem:
         else:
             print("There was a file error. Check the saved files.")
             
-            
-    
-    def admin_login(self):
-        username = input("Admin username: ").strip()
-
-        for attempt in range(MAX_LOGIN_ATTEMPTS):
-            password = input("Admin password: ")
-
-            for line in self.read_lines(ADMINS_FILE):
-                parts = line.strip().split("|")
-
-                if len(parts) == 2 and parts[0] == username and parts[1] == password:
-                    print("Welcome,", username)
-                    self.admin_dashboard(username)
-                    return
-
-            print("Incorrect password.")
-
-            remaining = MAX_LOGIN_ATTEMPTS - 1 - attempt
-            if remaining > 0:
-                print("Attempts remaining:", remaining)
-
-        print("Three failed attempts. Program terminated.")
-        import sys
-        sys.exit(1)
-
         
     def add_admin(self):
         username = self.safe_text("New admin username: ")
@@ -604,6 +546,52 @@ class EventBookingSystem:
         file.close()
         print("New administrator added.")
         
+    def find_customer(self, email, password):
+        for line in self.read_lines(CUSTOMERS_FILE):
+            parts = line.strip().split("|")
+            if len(parts) == 3 and parts[1].lower() == email and parts[2] == password:
+                return parts
+        return None
+
+    def find_admin(self, username, password):
+        for line in self.read_lines(ADMINS_FILE):
+            parts = line.strip().split("|")
+            if len(parts) == 2 and parts[0] == username and parts[1] == password:
+                return parts
+        return None
+
+    def try_login(self, role, identifier):
+        """Gives the user MAX_LOGIN_ATTEMPTS tries. Returns the matching record."""
+        for attempt in range(MAX_LOGIN_ATTEMPTS):
+            password = input("Password: ")
+            if role == "customer":
+                result = self.find_customer(identifier, password)
+            else:
+                result = self.find_admin(identifier, password)
+
+            if result is not None:
+                return result
+
+            print("Incorrect password.")
+            remaining = MAX_LOGIN_ATTEMPTS - 1 - attempt
+            if remaining > 0:
+                print("Attempts remaining:", remaining)
+
+        print("Three failed attempts. Program terminated.")
+        sys.exit(1)
+
+    def customer_login(self):
+        print("\n=== CUSTOMER LOGIN ===")
+        email = input("Email: ").strip().lower()
+        parts = self.try_login("customer", email)
+        print("Welcome,", parts[0])
+        self.customer_dashboard(parts[0], parts[1])
+
+    def admin_login(self):
+        username = input("Admin username: ").strip()
+        parts = self.try_login("admin", username)
+        print("Welcome,", parts[0])
+        self.admin_dashboard(parts[0])
     
     def admin_dashboard(self, username):
         while True:

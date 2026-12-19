@@ -521,12 +521,17 @@ class EventBookingSystem:
             print("The event for this booking was not found.")
             return
 
-        event.available += booking.ticket_details.quantity
+        quantity = booking.ticket_details.quantity
+        event.available += quantity
         booking.status = CANCELLED
         if self.save_events() and self.save_bookings():
             print("Booking cancelled and tickets returned.")
         else:
-            print("There was a file error. Check the saved files.")
+            event.available -= quantity
+            booking.status = CONFIRMED
+            self.save_events()
+            self.save_bookings()
+            print("There was a file error. The cancellation was not saved.")
             
         
     def add_admin(self):

@@ -410,7 +410,7 @@ class EventBookingSystem:
     
     def add_event(self):
         name = self.safe_text("Event name: ")
-        date = self.safe_text("Date (YYYY-MM-DD): ")
+        date = self.get_date("Date (YYYY-MM-DD): ")
         venue = self.safe_text("Venue: ")
         category = self.safe_text("Category: ")
         price = self.get_number("Ticket price in rupees: ", 0)

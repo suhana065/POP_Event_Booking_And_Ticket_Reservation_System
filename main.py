@@ -605,7 +605,7 @@ class EventBookingSystem:
             elif choice == "9":
                 break
             else:
-                print("Choose from 1 to 7.")
+                print("Choose from 1 to 9.")
                 
                 
     def customer_dashboard(self, customer_name, email):
@@ -635,7 +635,7 @@ class EventBookingSystem:
             elif choice == "7":
                 break
             else:
-                print("Choose from 1 to 6.")
+                print("Choose from 1 to 7.")
                 
     
     def run(self):

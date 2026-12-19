@@ -217,6 +217,37 @@ class EventBookingSystem:
             if value and "|" not in value and "\n" not in value:
                 return value
             print("Please enter text and do not use the | character.")
+    
+    def optional_text(self, prompt):
+        """Like safe_text, but pressing Enter is allowed, means returns an empty string"""
+        while True:
+            value = input(prompt).strip()
+            if value == "":
+                return ""
+            if "|" not in value and "\n" not in value:
+                return value
+            print("Do not use the | character.")
+
+    def valid_date(self, text):
+        """Checks that text looks like YYYY-MM-DD"""
+        parts = text.split("-")
+        if len(parts) != 3:
+            return False
+        year, month, day = parts
+        if len(year) != 4 or len(month) != 2 or len(day) != 2:
+            return False
+        if not (year.isdigit() and month.isdigit() and day.isdigit()):
+            return False
+        return 1 <= int(month) <= 12 and 1 <= int(day) <= 31
+
+    def get_date(self, prompt, allow_blank=False):
+        while True:
+            value = input(prompt).strip()
+            if allow_blank and value == "":
+                return ""
+            if self.valid_date(value):
+                return value
+            print("Please enter the date as YYYY-MM-DD, for example 2027-01-15.")
             
     def view_events(self, events=None):
         if events is None:

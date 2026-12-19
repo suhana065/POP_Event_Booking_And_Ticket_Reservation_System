@@ -111,10 +111,9 @@ class EventBookingSystem:
     
     def write_lines(self, filename, lines):
         try:
-            file = open(filename, "w", encoding="utf-8")
-            for line in lines:
-                file.write(line.rstrip("\n") + "\n")
-            file.close()
+            with open(filename, "w", encoding="utf-8") as file:
+                for line in lines:
+                    file.write(line.rstrip("\n") + "\n")
             return True
         except OSError as error:
             print("Could not save", filename, ":", error)
@@ -540,9 +539,8 @@ class EventBookingSystem:
                 print("That username already exists.")
                 return
 
-        file = open(ADMINS_FILE, "a", encoding="utf-8")
-        file.write(username + "|" + password + "\n")
-        file.close()
+        with open(ADMINS_FILE, "a", encoding="utf-8") as file:
+            file.write(username + "|" + password + "\n")
         print("New administrator added.")
         
     def find_customer(self, email, password):

@@ -480,10 +480,10 @@ class EventBookingSystem:
             return
 
         print("Press Enter to keep the current value.")
-        name = input("Name [" + event.name + "]: ").strip()
-        date = input("Date [" + event.date + "]: ").strip()
-        venue = input("Venue [" + event.venue + "]: ").strip()
-        category = input("Category [" + event.category + "]: ").strip()
+        name = self.optional_text("Name [" + event.name + "]: ")
+        date = self.get_date("Date [" + event.date + "]: ", True)
+        venue = self.optional_text("Venue [" + event.venue + "]: ")
+        category = self.optional_text("Category [" + event.category + "]: ")
         price_text = input("Price [" + str(event.price) + "]: ").strip()
 
         old_values = (event.name, event.date, event.venue, event.category, event.price)
@@ -498,7 +498,7 @@ class EventBookingSystem:
                 event.category = category
             if price_text:
                 event.price = float(price_text)
-                if event.price < 0:
+                if not (0 <= event.price <= 1000000):
                     raise ValueError
         except ValueError:
             event.name, event.date, event.venue, event.category, event.price = old_values

@@ -100,12 +100,11 @@ class EventBookingSystem:
     def read_lines(self, filename):
         lines = []
         try:
-            file = open(filename, "r", encoding="utf-8")
-            lines = file.readlines()
-            file.close()
+            with open(filename, "r", encoding="utf-8") as file:
+                lines = file.readlines()
         except FileNotFoundError:
-            file = open(filename, "w", encoding="utf-8")
-            file.close()
+            with open(filename, "w", encoding="utf-8") as file:
+                pass
         except OSError as error:
             print("Could not read", filename, ":", error)
         return lines

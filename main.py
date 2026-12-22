@@ -252,6 +252,20 @@ class EventBookingSystem:
                 return value
             print("Please enter the date as YYYY-MM-DD, for example 2027-01-15.")
             
+    def valid_email(self, email):
+        """Simple check: text@domain.tld with no spaces."""
+        if " " in email or email.count("@") != 1:
+            return False
+        local, domain = email.split("@")
+        return local != "" and "." in domain and not domain.startswith(".") and not domain.endswith(".")
+
+    def get_email(self, prompt):
+        while True:
+            email = self.safe_text(prompt).lower()
+            if self.valid_email(email):
+                return email
+            print("Please enter a valid email address, for example name@example.com.")
+            
     def view_events(self, events=None):
         if events is None:
             events = self.events
@@ -347,7 +361,7 @@ class EventBookingSystem:
     def customer_register(self):
         print("\n=== CUSTOMER REGISTRATION ===")
         name = self.safe_text("Your name: ")
-        email = self.safe_text("Your email: ").lower()
+        email = self.get_email("Your email: ")
         password = self.get_new_password("Create a password: ")
 
         for line in self.read_lines(CUSTOMERS_FILE):

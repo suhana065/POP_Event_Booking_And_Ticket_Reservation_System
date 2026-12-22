@@ -1,5 +1,5 @@
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
@@ -260,9 +260,12 @@ class EventBookingSystem:
             value = input(prompt).strip()
             if allow_blank and value == "":
                 return ""
-            if self.valid_date(value):
+            if not self.valid_date(value):
+                print("Please enter the date as YYYY-MM-DD, for example 2027-01-15.")
+            elif value < date.today().isoformat():
+                print("The date cannot be in the past.")
+            else:
                 return value
-            print("Please enter the date as YYYY-MM-DD, for example 2027-01-15.")
             
     def valid_email(self, email):
         """Simple check: text@domain.tld with no spaces."""

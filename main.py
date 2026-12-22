@@ -210,6 +210,18 @@ class EventBookingSystem:
                 pass
         return prefix + str(highest + 1).zfill(3)
     
+    def next_event_id(self):
+        """Next event ID, also skipping IDs still used by old bookings."""
+        highest = 0
+        used = [e.event_id for e in self.events]
+        used += [b.ticket_details.event_id for b in self.bookings]
+        for item_id in used:
+            try:
+                highest = max(highest, int(item_id[1:]))
+            except ValueError:
+                pass
+        return "E" + str(highest + 1).zfill(3)
+    
     def safe_text(self, prompt):
         while True:
             value = input(prompt).strip()
@@ -400,7 +412,7 @@ class EventBookingSystem:
         category = self.safe_text("Category: ")
         price = self.get_number("Ticket price in rupees: ", 0)
         capacity = self.get_number("Ticket capacity: ", 1)
-        event_id = self.next_id(self.events, "E", "event_id")
+        event_id = self.next_event_id()
         
         event = Event(event_id, name, date, venue, category, price, capacity)
         self.events.append(event)

@@ -734,7 +734,10 @@ class EventBookingSystem:
                 
 def main():
     system = EventBookingSystem()
-    system.run()
+    try:
+        system.run()
+    except (EOFError, KeyboardInterrupt):
+        print("\nInput ended. Goodbye.")
     
 if __name__ == "__main__":
     main()

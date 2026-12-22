@@ -128,6 +128,8 @@ class EventBookingSystem:
                 if len(parts) == 7:
                     event = Event(parts[0], parts[1], parts[2], parts[3],
                                   parts[4], parts[5], parts[6])
+                    if event.price < 0 or event.available < 0:
+                        raise ValueError
                     self.events.append(event)
             except ValueError:
                 print("Skipping an invalid event record.")
@@ -140,6 +142,8 @@ class EventBookingSystem:
             try:
                 if len(parts) == 7:
                     ticket = TicketDetails(parts[3], parts[4], parts[5])
+                    if ticket.quantity < 1 or ticket.total < 0:
+                            raise ValueError
                     booking = Booking(parts[0], parts[1], parts[2], ticket, parts[6])
                     self.bookings.append(booking)
             except ValueError:

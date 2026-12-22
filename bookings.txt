@@ -1,1 +1,2 @@
-B001|aaron|aaron@gmail.com|E001|3|9000.0|CANCELLED
+B001 Aarav, E001, 2 tickets, Rs. 3000.00, Confirmed
+B002 Sita, E002, 1 ticket, Rs. 2500.00, Confirmed

@@ -1,4 +1,3 @@
-Aaron|aaron@gmail.com|aar3341
-Bisesh|bises@gmail.com|bises232Subam|sugoy@gmail.com|ssd33
-Subam|subam@gmail.com|sub23
-Suhana|suhana@gmail.com|suhana234
+Aarav Shrestha, aarav@example.com, pass123
+Sita Rai, sita@example.com, sita456
+Nima Lama, nima@example.com, nima789

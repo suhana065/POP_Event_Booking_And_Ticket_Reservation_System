@@ -1,4 +1,5 @@
 import sys
+from datetime import datetime
 
 EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
@@ -236,7 +237,11 @@ class EventBookingSystem:
             return False
         if not (year.isdigit() and month.isdigit() and day.isdigit()):
             return False
-        return 1 <= int(month) <= 12 and 1 <= int(day) <= 31
+        try:
+            datetime(int(year), int(month), int(day))
+        except ValueError:
+            return False
+        return True
 
     def get_date(self, prompt, allow_blank=False):
         while True:

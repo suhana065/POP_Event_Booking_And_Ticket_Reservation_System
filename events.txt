@@ -1,2 +1,5 @@
-E001|prom night|2026-12-18|kwality banquet|dance|3000.0|20
-E002|pole dancer|2026-12-17|malla hottel|music|350.0|30
+E001 Kathmandu Jazz Night, 2027-03-15, Music, Rs. 1500.00, 48 left
+E002 Tech Summit Nepal, 2027-04-10, Conference, Rs. 2500.00, 99 left
+E003 Everest Charity Run, 2027-05-01, Sports, Rs. 500.00, 5 left
+E004 Sold Out Show, 2027-02-01, Music, Rs. 1000.00, 0 left
+E005 Price Check Fest, 2027-06-20, Festival, Rs. 99.99, 10 left

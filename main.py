@@ -452,7 +452,7 @@ class EventBookingSystem:
             return
 
         booking_id = self.next_id(self.bookings, "B", "booking_id")
-        total = event.price * quantity
+        total = round(event.price * quantity, 2)
         ticket = TicketDetails(event.event_id, quantity, total)
         booking = Booking(booking_id, customer, email, ticket)
 

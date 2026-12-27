@@ -1,3 +1,10 @@
-Aarav Shrestha, aarav@example.com, pass123
-Sita Rai, sita@example.com, sita456
-Nima Lama, nima@example.com, nima789
+Test User|test@mail.com|abc123
+Test User|t@x.com|abc123
+AARAV SHRESTHA|AARAV@EXAMPLE.COM|pbkdf2$5261134acaca6bf4eb043029e590ad13$22c0add302f6e0d200a6ab76dd607f7dc31805d26b66dd63c31c1af343e225fa
+Edge Case|edge@x.com|abc123
+Weak pw|weak@x.com|abc123
+Pipe pw|pipe@x.com|abc123
+Mad Mail|good@mail.com|abc123
+Śita Gurung 测试|sita.g@x.com|abc123
+Padded Name|pad@x.com|abc123
+Electron|aarav@gmail.com|2121d1

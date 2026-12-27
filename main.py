@@ -1,4 +1,8 @@
+
 import sys
+import hashlib
+import secrets
+import hmac
 from datetime import date, datetime
 
 EVENTS_FILE = "events.txt"
@@ -143,17 +147,26 @@ class EventBookingSystem:
                 if len(parts) == 7:
                     ticket = TicketDetails(parts[3], parts[4], parts[5])
                     if ticket.quantity < 1 or ticket.total < 0:
-                            raise ValueError
+                        raise ValueError
                     booking = Booking(parts[0], parts[1], parts[2], ticket, parts[6])
                     self.bookings.append(booking)
             except ValueError:
                 print("Skipping an invalid booking record.")
                 
+
     def load_admins(self):
         lines = self.read_lines(ADMINS_FILE)
-        if len([l for l in lines if l.strip()]) == 0:
-            self.write_lines(ADMINS_FILE, ["admin|admin123"])
+
+        if len([line for line in lines if line.strip()]) == 0:
+            hashed_password = self.hash_password("admin123")
+
+            self.write_lines(
+                ADMINS_FILE,
+                ["admin|" + hashed_password]
+            )
+
             print("Default admin created: admin / admin123")
+
         
         
     def refresh_data(self):
@@ -317,6 +330,43 @@ class EventBookingSystem:
             print("Choose from 1 to 4.")
             return
         self.view_events(ordered)
+    
+
+    def hash_password(self, password):
+        """Creates a salted hash of a password."""
+        salt = secrets.token_hex(16)
+
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            salt.encode("utf-8"),
+            200000
+        ).hex()
+
+        return "pbkdf2$" + salt + "$" + password_hash
+
+    def verify_password(self, password, stored_password):
+        """Checks a password against its stored value."""
+        if not stored_password.startswith("pbkdf2$"):
+            return hmac.compare_digest(password, stored_password)
+
+        parts = stored_password.split("$")
+
+        if len(parts) != 3:
+            return False
+
+        salt = parts[1]
+        saved_hash = parts[2]
+
+        password_hash = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            salt.encode("utf-8"),
+            200000
+        ).hex()
+
+        return hmac.compare_digest(password_hash, saved_hash)
+
             
     def password_is_strong(self, password):
         has_digit = False
@@ -397,10 +447,13 @@ class EventBookingSystem:
                     print("An account with this email already exists.")
                     return
 
+        hashed_password = self.hash_password(password)
+
         with open(CUSTOMERS_FILE, "a", encoding="utf-8") as file:
-            file.write(name + "|" + email + "|" + password + "\n")
+            file.write(name + "|" + email + "|" + hashed_password + "\n")
 
         print("Registration successful. You can now log in.")
+
 
     def search_events(self):
         search_text = input("Search by event name or category: ").lower().strip()
@@ -571,7 +624,6 @@ class EventBookingSystem:
             self.save_bookings()
             print("There was a file error. The cancellation was not saved.")
             
-        
     def add_admin(self):
         username = self.safe_text("New admin username: ")
         password = self.get_new_password("New admin password: ")
@@ -582,23 +634,55 @@ class EventBookingSystem:
                 print("That username already exists.")
                 return
 
+        hashed_password = self.hash_password(password)
+
         with open(ADMINS_FILE, "a", encoding="utf-8") as file:
-            file.write(username + "|" + password + "\n")
+            file.write(username + "|" + hashed_password + "\n")
+
         print("New administrator added.")
+
         
+
     def find_customer(self, email, password):
-        for line in self.read_lines(CUSTOMERS_FILE):
+        lines = self.read_lines(CUSTOMERS_FILE)
+
+        for index, line in enumerate(lines):
             parts = line.strip().split("|")
-            if len(parts) == 3 and parts[1].lower() == email and parts[2] == password:
-                return parts
+
+            if len(parts) == 3 and parts[1].lower() == email:
+                if self.verify_password(password, parts[2]):
+
+                    # Upgrade an old plain-text password.
+                    if not parts[2].startswith("pbkdf2$"):
+                        parts[2] = self.hash_password(password)
+                        lines[index] = "|".join(parts)
+                        self.write_lines(CUSTOMERS_FILE, lines)
+
+                    return parts
+
         return None
 
+
+
     def find_admin(self, username, password):
-        for line in self.read_lines(ADMINS_FILE):
+        lines = self.read_lines(ADMINS_FILE)
+
+        for index, line in enumerate(lines):
             parts = line.strip().split("|")
-            if len(parts) == 2 and parts[0] == username and parts[1] == password:
-                return parts
+
+            if len(parts) == 2 and parts[0] == username:
+                if self.verify_password(password, parts[1]):
+
+                    # Upgrade an old plain-text password.
+                    if not parts[1].startswith("pbkdf2$"):
+                        parts[1] = self.hash_password(password)
+                        lines[index] = "|".join(parts)
+                        self.write_lines(ADMINS_FILE, lines)
+
+                    return parts
+
         return None
+
 
     def try_login(self, role, identifier):
         """Gives the user MAX_LOGIN_ATTEMPTS tries. Returns the matching record."""

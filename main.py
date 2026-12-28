@@ -9,6 +9,7 @@ EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
 ADMINS_FILE = "admins.txt"
 CUSTOMERS_FILE = "customers.txt"
+PASSWORD_REQUESTS_FILE = "password_requests.txt"
 
 CONFIRMED = "Confirmed"
 CANCELLED = "Cancelled"
@@ -641,6 +642,76 @@ class EventBookingSystem:
 
         print("New administrator added.")
 
+
+
+    def manage_password_requests(self):
+        """Allows an admin to review and complete password reset requests."""
+        request_lines = self.read_lines(PASSWORD_REQUESTS_FILE)
+        pending_requests = []
+
+        for index, line in enumerate(request_lines):
+            parts = line.strip().split("|")
+
+            if len(parts) == 2 and parts[1] == "Pending":
+                pending_requests.append((index, parts[0]))
+
+        if len(pending_requests) == 0:
+            print("There are no pending password reset requests.")
+            return
+
+        print("\n=== PENDING PASSWORD RESET REQUESTS ===")
+
+        for number, request in enumerate(pending_requests, start=1):
+            print(str(number) + ". " + request[1])
+
+        try:
+            choice = int(input("Select a request number (0 to cancel): "))
+        except ValueError:
+            print("Please enter a valid number.")
+            return
+
+        if choice == 0:
+            return
+
+        if choice < 1 or choice > len(pending_requests):
+            print("Invalid request number.")
+            return
+
+        request_index, email = pending_requests[choice - 1]
+
+        customer_lines = self.read_lines(CUSTOMERS_FILE)
+        customer_found = False
+
+        for index, line in enumerate(customer_lines):
+            parts = line.strip().split("|")
+
+            if len(parts) == 3 and parts[1].lower() == email.lower():
+                new_password = self.get_new_password(
+                    "Enter the new password for this customer: "
+                )
+
+                parts[2] = self.hash_password(new_password)
+                customer_lines[index] = "|".join(parts)
+                customer_found = True
+                break
+
+        if not customer_found:
+            print("The customer account could not be found.")
+            return
+
+        if not self.write_lines(CUSTOMERS_FILE, customer_lines):
+            print("Could not save the new password.")
+            return
+
+        # Mark the request as completed.
+        request_lines[request_index] = email + "|Completed"
+
+        if self.write_lines(PASSWORD_REQUESTS_FILE, request_lines):
+            print("Customer password reset successfully.")
+            print("The customer can now log in with the new password.")
+        else:
+            print("Password changed, but the request status could not be saved.")
+
         
 
     def find_customer(self, email, password):
@@ -704,6 +775,48 @@ class EventBookingSystem:
         print("Three failed attempts. Program terminated.")
         sys.exit(1)
 
+    def request_password_reset(self, customer_email=None):
+        """Allows a customer to request a password reset from an admin."""
+        if customer_email is None:
+            email = input("Enter your registered email: ").strip().lower()
+        else:
+            email = customer_email.strip().lower()
+
+        # Check whether the customer account exists.
+        customer_found = False
+
+        for line in self.read_lines(CUSTOMERS_FILE):
+            parts = line.strip().split("|")
+
+            if len(parts) == 3 and parts[1].lower() == email:
+                customer_found = True
+                break
+
+        if not customer_found:
+            print("No customer account was found with that email.")
+            return
+
+        # Check for an existing pending request.
+        request_lines = self.read_lines(PASSWORD_REQUESTS_FILE)
+
+        for line in request_lines:
+            parts = line.strip().split("|")
+
+            if (
+                len(parts) == 2
+                and parts[0].lower() == email
+                and parts[1] == "Pending"
+            ):
+                print("You already have a pending password reset request.")
+                return
+
+        # Save the new request.
+        with open(PASSWORD_REQUESTS_FILE, "a", encoding="utf-8") as file:
+            file.write(email + "|Pending\n")
+
+        print("Your password reset request has been sent to the admin.")
+
+
     def customer_login(self):
         print("\n=== CUSTOMER LOGIN ===")
         email = input("Email: ").strip().lower()
@@ -717,6 +830,7 @@ class EventBookingSystem:
         print("Welcome,", parts[0])
         self.admin_dashboard(parts[0])
     
+
     def admin_dashboard(self, username):
         while True:
             print("\n=== ADMIN DASHBOARD:", username, "===")
@@ -728,7 +842,9 @@ class EventBookingSystem:
             print("6. Sales report")
             print("7. View all bookings")
             print("8. Add another administrator")
-            print("9. Log out")
+            print("9. Manage password reset requests")
+            print("10. Log out")
+
             choice = input("Choose: ").strip()
 
             if choice == "1":
@@ -748,9 +864,12 @@ class EventBookingSystem:
             elif choice == "8":
                 self.add_admin()
             elif choice == "9":
+                self.manage_password_requests()
+            elif choice == "10":
                 break
             else:
-                print("Choose from 1 to 9.")
+                print("Choose from 1 to 10.")
+
                 
                 
     def customer_dashboard(self, customer_name, email):
@@ -762,7 +881,8 @@ class EventBookingSystem:
             print("4. Book tickets")
             print("5. View my bookings")
             print("6. Cancel a booking")
-            print("7. Back to main menu")
+            print("7. Request password change from admin")
+            print("8. Back to main menu")
             choice = input("Choose: ").strip()
 
             if choice == "1":
@@ -778,11 +898,14 @@ class EventBookingSystem:
             elif choice == "6":
                 self.cancel_booking(email)
             elif choice == "7":
+                self.request_password_reset(email)
+            elif choice == "8":
                 break
             else:
-                print("Choose from 1 to 7.")
+                print("Choose from 1 to 8.")
                 
     
+
     def run(self):
         while True:
             print("\n========================================")
@@ -798,7 +921,8 @@ class EventBookingSystem:
                 print("\n=== CUSTOMER ACCOUNT ===")
                 print("1. Register")
                 print("2. Login")
-                print("3. Back to main menu")
+                print("3. Forgot password / Request reset")
+                print("4. Back to main menu")
 
                 account_choice = input("Choose: ").strip()
 
@@ -807,6 +931,8 @@ class EventBookingSystem:
                 elif account_choice == "2":
                     self.customer_login()
                 elif account_choice == "3":
+                    self.request_password_reset()
+                elif account_choice == "4":
                     continue
                 else:
                     print("Invalid choice.")
@@ -815,11 +941,11 @@ class EventBookingSystem:
                 self.admin_login()
 
             elif choice == "3":
-                print("Thank you for using the system.")
+                print("Thank you for using the system. Goodbye!")
                 break
 
             else:
-                print("Invalid choice. Enter a number from 1 to 3.")
+                print("Invalid choice. Please choose 1, 2, or 3.")
 
                 
                 

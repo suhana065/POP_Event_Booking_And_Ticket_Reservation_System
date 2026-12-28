@@ -4,6 +4,8 @@ import hashlib
 import secrets
 import hmac
 from datetime import date, datetime
+from abc import ABC, abstractmethod
+
 
 EVENTS_FILE = "events.txt"
 BOOKINGS_FILE = "bookings.txt"
@@ -17,7 +19,7 @@ MIN_PASSWORD_LENGTH = 6
 MAX_LOGIN_ATTEMPTS = 3
 
 class Event:
-    """This function stores the details of an event."""
+    """This class stores the details of an event."""
     def __init__(self, event_id, name, date, venue, category, price, available):
         self.event_id = event_id
         self.name = name
@@ -89,7 +91,38 @@ class Booking:
             self.ticket_details.event_id + "|" + str(self.ticket_details.quantity) +
             "|" + str(self.ticket_details.total) + "|" + self.status
         )
-        
+    
+
+class User(ABC):
+    """Abstract parent class for system users."""
+
+    def __init__(self, username):
+        self.username = username
+
+    @abstractmethod
+    def open_dashboard(self, system):
+        """Each user type must provide its own dashboard."""
+        pass
+
+
+class Customer(User):
+    """Represents a customer who uses the booking system."""
+
+    def __init__(self, name, email):
+        super().__init__(name)
+        self.email = email
+
+    def open_dashboard(self, system):
+        system.customer_dashboard(self.username, self.email)
+
+
+class Admin(User):
+    """Represents an administrator of the booking system."""
+
+    def open_dashboard(self, system):
+        system.admin_dashboard(self.username)
+    
+    
 class EventBookingSystem:
     """manages events, bookings, administrators and saving data to text files."""
         
@@ -817,18 +850,26 @@ class EventBookingSystem:
         print("Your password reset request has been sent to the admin.")
 
 
+
     def customer_login(self):
         print("\n=== CUSTOMER LOGIN ===")
         email = input("Email: ").strip().lower()
         parts = self.try_login("customer", email)
+
         print("Welcome,", parts[0])
-        self.customer_dashboard(parts[0], parts[1])
+
+        user = Customer(parts[0], parts[1])
+        user.open_dashboard(self)
 
     def admin_login(self):
         username = input("Admin username: ").strip()
         parts = self.try_login("admin", username)
+
         print("Welcome,", parts[0])
-        self.admin_dashboard(parts[0])
+
+        user = Admin(parts[0])
+        user.open_dashboard(self)
+
     
 
     def admin_dashboard(self, username):

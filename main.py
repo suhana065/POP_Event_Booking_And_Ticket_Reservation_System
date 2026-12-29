@@ -157,8 +157,19 @@ class EventBookingSystem:
         except OSError as error:
             print("Could not save", filename, ":", error)
             return False
+        
+    def append_line(self, filename, line):
+        """Adds one line to a file. Returns False if saving fails."""
+        try:
+            with open(filename, "a", encoding="utf-8") as file:
+                file.write(line + "\n")
+            return True
+        except OSError as error:
+            print("Could not save", filename, ":", error)
+            return False
          
     def load_events(self):
+        """Loads events from file and reports broken lines."""
         self.events = []
         for line in self.read_lines(EVENTS_FILE):
             parts = line.strip().split("|")
@@ -169,11 +180,14 @@ class EventBookingSystem:
                     if event.price < 0 or event.available < 0:
                         raise ValueError
                     self.events.append(event)
+                elif line.strip():
+                    print("Skipping a broken event record:", line.strip())
             except ValueError:
                 print("Skipping an invalid event record.")
         self.refresh_data()
         
     def load_bookings(self):
+        """Loads bookings from file and reports broken lines."""
         self.bookings = []
         for line in self.read_lines(BOOKINGS_FILE):
             parts = line.strip().split("|")
@@ -184,6 +198,8 @@ class EventBookingSystem:
                         raise ValueError
                     booking = Booking(parts[0], parts[1], parts[2], ticket, parts[6])
                     self.bookings.append(booking)
+                elif line.strip():
+                    print("Skipping a broken booking record:", line.strip())
             except ValueError:
                 print("Skipping an invalid booking record.")
                 
@@ -482,11 +498,9 @@ class EventBookingSystem:
                     return
 
         hashed_password = self.hash_password(password)
-
-        with open(CUSTOMERS_FILE, "a", encoding="utf-8") as file:
-            file.write(name + "|" + email + "|" + hashed_password + "\n")
-
-        print("Registration successful. You can now log in.")
+        
+        if self.append_line(CUSTOMERS_FILE, name + "|" + email + "|" + hashed_password):
+            print("Registration successful. You can now log in.")
 
 
     def search_events(self):
@@ -670,10 +684,8 @@ class EventBookingSystem:
 
         hashed_password = self.hash_password(password)
 
-        with open(ADMINS_FILE, "a", encoding="utf-8") as file:
-            file.write(username + "|" + hashed_password + "\n")
-
-        print("New administrator added.")
+        if self.append_line(ADMINS_FILE, username + "|" + hashed_password):
+            print("New administrator added.")
 
 
 
@@ -844,10 +856,8 @@ class EventBookingSystem:
                 return
 
         # Save the new request.
-        with open(PASSWORD_REQUESTS_FILE, "a", encoding="utf-8") as file:
-            file.write(email + "|Pending\n")
-
-        print("Your password reset request has been sent to the admin.")
+        if self.append_line(PASSWORD_REQUESTS_FILE, email + "|Pending"):
+            print("Your password reset request has been sent to the admin.")
 
 
 

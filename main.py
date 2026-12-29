@@ -30,6 +30,7 @@ class Event:
         self.available = int(available)
 
     def show_details(self):
+        """Prints the details."""
         print(
             self.event_id, "|", self.name, "|", self.date, "|", self.venue,
             "|", self.category, "| Rs.", format(self.price, ".2f"),
@@ -37,6 +38,7 @@ class Event:
         )
 
     def to_record(self):
+        """Converts the object to a file line."""
         return (
             self.event_id + "|" + self.name + "|" + self.date + "|" +
             self.venue + "|" + self.category + "|" + str(self.price) +
@@ -101,7 +103,7 @@ class User(ABC):
 
     @abstractmethod
     def open_dashboard(self, system):
-        """Each user type must provide its own dashboard."""
+        """Opens this user's menu."""
         pass
 
 
@@ -113,6 +115,7 @@ class Customer(User):
         self.email = email
 
     def open_dashboard(self, system):
+        """Opens this user's menu."""
         system.customer_dashboard(self.username, self.email)
 
 
@@ -120,6 +123,7 @@ class Admin(User):
     """Represents an administrator of the booking system."""
 
     def open_dashboard(self, system):
+        """Opens this user's menu."""
         system.admin_dashboard(self.username)
     
     
@@ -137,6 +141,7 @@ class EventBookingSystem:
         
         
     def read_lines(self, filename):
+        """Reads / overwrites a file safely."""
         lines = []
         try:
             with open(filename, "r", encoding="utf-8") as file:
@@ -149,6 +154,7 @@ class EventBookingSystem:
         return lines
     
     def write_lines(self, filename, lines):
+        """Reads / overwrites a file safely."""
         try:
             with open(filename, "w", encoding="utf-8") as file:
                 for line in lines:
@@ -205,6 +211,7 @@ class EventBookingSystem:
                 
 
     def load_admins(self):
+        """Creates a default admin if none exists."""
         lines = self.read_lines(ADMINS_FILE)
 
         if len([line for line in lines if line.strip()]) == 0:
@@ -220,6 +227,7 @@ class EventBookingSystem:
         
         
     def refresh_data(self):
+        """Rebuilds the dictionary and set."""
         self.event_dictionary = {}
         self.categories = set()
         for event in self.events:
@@ -227,9 +235,11 @@ class EventBookingSystem:
             self.categories.add(event.category)    
     
     def find_event(self, event_id):
+        """Finds by ID, or returns None."""
         return self.event_dictionary.get(event_id.strip().upper())
 
     def find_booking(self, booking_id):
+        """Finds by ID, or returns None."""
         booking_id = booking_id.strip().upper()
         for booking in self.bookings:
             if booking.booking_id == booking_id:
@@ -237,24 +247,28 @@ class EventBookingSystem:
         return None
 
     def event_name(self, event_id):
+        """Returns an event's name."""
         event = self.find_event(event_id)
         if event is None:
             return None
         return event.name
     
     def save_events(self):
+        """Saves all records."""
         lines = []
         for event in self.events:
             lines.append(event.to_record())
         return self.write_lines(EVENTS_FILE, lines)
     
     def save_bookings(self):
+        """Saves all records."""
         lines = []
         for booking in self.bookings:
             lines.append(booking.to_record())
         return self.write_lines(BOOKINGS_FILE, lines)
     
     def get_number(self, prompt, minimum=0):
+        """Asks until the input is valid."""
         while True:
             try:
                 number = int(input(prompt))
@@ -266,6 +280,7 @@ class EventBookingSystem:
                 print("Please enter a whole number.")
                 
     def next_id(self, objects, prefix, id_attribute):
+        """Creates the next ID."""
         highest = 0
         for item in objects:
             item_id = getattr(item, id_attribute)
@@ -290,6 +305,7 @@ class EventBookingSystem:
         return "E" + str(highest + 1).zfill(3)
     
     def safe_text(self, prompt):
+        """Asks until the input is valid."""
         while True:
             value = input(prompt).strip()
             if value and "|" not in value and "\n" not in value:
@@ -323,6 +339,7 @@ class EventBookingSystem:
         return True
 
     def get_date(self, prompt, allow_blank=False):
+        """Asks until the input is valid."""
         while True:
             value = input(prompt).strip()
             if allow_blank and value == "":
@@ -342,6 +359,7 @@ class EventBookingSystem:
         return local != "" and "." in domain and not domain.startswith(".") and not domain.endswith(".")
 
     def get_email(self, prompt):
+        """Asks until the input is valid."""
         while True:
             email = self.safe_text(prompt).lower()
             if self.valid_email(email):
@@ -349,6 +367,7 @@ class EventBookingSystem:
             print("Please enter a valid email address, for example name@example.com.")
             
     def view_events(self, events=None):
+        """Displays records."""
         if events is None:
             events = self.events
         print("\n--- EVENTS ---")
@@ -361,6 +380,7 @@ class EventBookingSystem:
             print("Categories:", ", ".join(sorted(self.categories)))
             
     def sort_events(self):
+        """Sorts / searches events."""
         print("\nSort events by:")
         print("1. Date (earliest first)")
         print("2. Price (cheapest first)")
@@ -419,6 +439,7 @@ class EventBookingSystem:
 
             
     def password_is_strong(self, password):
+        """Enforces password rules."""
         has_digit = False
         has_letter = False
         for character in password:
@@ -429,6 +450,7 @@ class EventBookingSystem:
         return len(password) >= MIN_PASSWORD_LENGTH and has_digit and has_letter
 
     def get_new_password(self, prompt):
+        """Enforces password rules."""
         while True:
             password = self.safe_text(prompt)
             if self.password_is_strong(password):
@@ -438,6 +460,7 @@ class EventBookingSystem:
             
             
     def view_bookings(self, customer_email=None):
+        """Displays records."""
         found = False
         for booking in self.bookings:
             if customer_email is None or booking.email.lower() == customer_email.lower():
@@ -447,6 +470,7 @@ class EventBookingSystem:
             print("No bookings found.")
             
     def sales_report(self):
+        """Totals confirmed sales per event."""
         print("\n--- SALES REPORT ---")
         totals = {}
         for booking in self.bookings:
@@ -478,6 +502,7 @@ class EventBookingSystem:
             "| Revenue: Rs.", format(all_revenue, ".2f"))
 
     def customer_register(self):
+        """Creates an account."""
         print("\n=== CUSTOMER REGISTRATION ===")
         name = self.safe_text("Your name: ")
         email = self.get_email("Your email: ")
@@ -504,6 +529,7 @@ class EventBookingSystem:
 
 
     def search_events(self):
+        """Sorts / searches events."""
         search_text = input("Search by event name or category: ").lower().strip()
         found = False
         for event in self.events:
@@ -514,6 +540,7 @@ class EventBookingSystem:
             print("No matching events found.")
     
     def add_event(self):
+        """Adds / updates / deletes an event."""
         name = self.safe_text("Event name: ")
         date = self.get_date("Date (YYYY-MM-DD): ")
         venue = self.safe_text("Venue: ")
@@ -532,6 +559,7 @@ class EventBookingSystem:
             
     
     def book_tickets(self, customer_name=None, customer_email=None):
+        """Books tickets without overbooking."""
         self.view_events()
         event = self.find_event(input("Enter event ID: "))
 
@@ -551,6 +579,8 @@ class EventBookingSystem:
             email = customer_email
 
         quantity = self.get_number("Number of tickets: ", 1)
+        
+         #Reject before changing anything
 
         if quantity > event.available:
             print("Not enough tickets are available.")
@@ -569,6 +599,7 @@ class EventBookingSystem:
             print("Booking confirmed. Reference:", booking_id)
             print("Total cost: Rs.", format(total, ".2f"))
         else:
+            # Undo changes if saving fails
             event.available = old_available
             self.bookings.remove(booking)
             self.save_events()
@@ -578,6 +609,7 @@ class EventBookingSystem:
             
             
     def update_event(self):
+        """Adds / updates / deletes an event."""
         event_id = input("Enter event ID to update: ").strip().upper()
         event = self.event_dictionary.get(event_id)
         if event is None:
@@ -590,6 +622,8 @@ class EventBookingSystem:
         venue = self.optional_text("Venue [" + event.venue + "]: ")
         category = self.optional_text("Category [" + event.category + "]: ")
         price_text = input("Price [" + str(event.price) + "]: ").strip()
+        
+        # Keep a copy for undo
 
         old_values = (event.name, event.date, event.venue, event.category, event.price)
         try:
@@ -619,12 +653,15 @@ class EventBookingSystem:
             
             
     def delete_event(self):
+        """Adds / updates / deletes an event."""
         event_id = input("Enter event ID to delete: ").strip().upper()
         event = self.event_dictionary.get(event_id)
         if event is None:
             print("Event not found.")
             return
 
+        
+        # Protect active bookings   
         for booking in self.bookings:
             if booking.ticket_details.event_id == event.event_id and booking.status == CONFIRMED:
                 print("Cancel confirmed bookings before deleting this event.")
@@ -665,7 +702,8 @@ class EventBookingSystem:
         booking.status = CANCELLED
         if self.save_events() and self.save_bookings():
             print("Booking cancelled and tickets returned.")
-        else:
+            
+        else: # Undo changes if saving fails
             event.available -= quantity
             booking.status = CONFIRMED
             self.save_events()
@@ -673,6 +711,7 @@ class EventBookingSystem:
             print("There was a file error. The cancellation was not saved.")
             
     def add_admin(self):
+        """Creates an account."""
         username = self.safe_text("New admin username: ")
         password = self.get_new_password("New admin password: ")
 
@@ -760,6 +799,7 @@ class EventBookingSystem:
         
 
     def find_customer(self, email, password):
+        """	Checks login details."""
         lines = self.read_lines(CUSTOMERS_FILE)
 
         for index, line in enumerate(lines):
@@ -781,6 +821,7 @@ class EventBookingSystem:
 
 
     def find_admin(self, username, password):
+        """Checks login details."""
         lines = self.read_lines(ADMINS_FILE)
 
         for index, line in enumerate(lines):
@@ -862,6 +903,7 @@ class EventBookingSystem:
 
 
     def customer_login(self):
+        """Logs the user in."""
         print("\n=== CUSTOMER LOGIN ===")
         email = input("Email: ").strip().lower()
         parts = self.try_login("customer", email)
@@ -872,6 +914,7 @@ class EventBookingSystem:
         user.open_dashboard(self)
 
     def admin_login(self):
+        """Logs the user in."""
         username = input("Admin username: ").strip()
         parts = self.try_login("admin", username)
 
@@ -883,6 +926,7 @@ class EventBookingSystem:
     
 
     def admin_dashboard(self, username):
+        """Runs the role's menu."""
         while True:
             print("\n=== ADMIN DASHBOARD:", username, "===")
             print("1. View events")
@@ -924,6 +968,7 @@ class EventBookingSystem:
                 
                 
     def customer_dashboard(self, customer_name, email):
+        """Runs the role's menu."""
         while True:
             print("\n=== CUSTOMER DASHBOARD ===")
             print("1. View events")
@@ -958,6 +1003,7 @@ class EventBookingSystem:
     
 
     def run(self):
+        """Runs the main menu / starts the program."""
         while True:
             print("\n========================================")
             print("EVENT BOOKING AND TICKET RESERVATION SYSTEM")
@@ -1001,6 +1047,7 @@ class EventBookingSystem:
                 
                 
 def main():
+    """Runs the main menu / starts the program."""
     system = EventBookingSystem()
     try:
         system.run()

@@ -546,6 +546,9 @@ class EventBookingSystem:
         venue = self.safe_text("Venue: ")
         category = self.safe_text("Category: ")
         price = self.get_number("Ticket price in rupees: ", 0)
+        while price > 1000000:
+            print("The price cannot be more than 1000000.")
+            price = self.get_number("Ticket price in rupees: ", 0)
         capacity = self.get_number("Ticket capacity: ", 1)
         event_id = self.next_event_id()
         
